@@ -1,0 +1,15 @@
+{
+  "jobs": [
+    {
+      "name": "reports",
+      "workdir": "/var/tmp/reports",
+      "max_bytes": 1048576
+    },
+    {
+      "name": "archive",
+      "workdir": "/var/tmp/archive",
+      "max_bytes": 5242880
+    }
+  ],
+  "log_file": "app.log"
+}
