@@ -1,0 +1,27 @@
+# shellcheck shell=bash
+# Paste this into .bashrc, or source it from there.
+
+_cron_fns_dir="${HOME}/.local/share/cron-shell-fns"
+
+if [ -r "${_cron_fns_dir}/lib/functions.sh" ]; then
+    . "${_cron_fns_dir}/lib/functions.sh"
+fi
+
+unset _cron_fns_dir
+
+# Short interactive aliases built on the shared helpers.
+mkcd() {
+    if [ "$#" -ne 1 ]; then
+        printf 'usage: mkcd <dir>\n' >&2
+        return 2
+    fi
+    ensure_dir "$1" && jump_dir "$1"
+}
+
+lsize() {
+    if [ "$#" -ne 1 ]; then
+        printf 'usage: lsize <file>\n' >&2
+        return 2
+    fi
+    printf '%s bytes\n' "$(file_size_bytes "$1")"
+}
