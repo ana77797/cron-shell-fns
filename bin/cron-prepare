@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Prepare one cron job: create its workdir, enter it, check the log size.
+set -u
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+repo_dir=$(dirname -- "$script_dir")
+
+. "${repo_dir}/lib/functions.sh"
+
+usage() {
+    printf 'usage: cron-prepare <workdir> <log-file> <max-bytes>\n' >&2
+}
+
+if [ "$#" -ne 3 ]; then
+    usage
+    exit 2
+fi
+
+workdir=$1
+log_file=$2
+max_bytes=$3
+
+case "$max_bytes" in
+    ''|*[!0-9]*)
+        printf 'max-bytes must be a whole number\n' >&2
+        exit 2
+        ;;
+esac
+
+prepare_workdir "$workdir" || exit 1
+
+if [ ! -f "$log_file" ]; then
+    printf 'log file not present yet: %s\n' "$log_file" >&2
+    exit 0
+fi
+
+if size_over "$log_file" "$max_bytes"; then
+    printf 'log is over the limit: %s bytes\n' "$(file_size_bytes "$log_file")"
+    exit 3
+fi
+
+printf 'log is within the limit: %s bytes\n' "$(file_size_bytes "$log_file")"
+exit 0
