@@ -1,6 +1,6 @@
 # cron-shell-fns
 
-Small shell helpers I kept retyping in cron jobs: make a directory only when it is missing, change into a directory only when it exists, and check whether a file has grown past a size limit before the next job runs.
+Small shell helpers I kept retyping in cron jobs: make a directory only when it is missing, change into a directory only when it exists, and check whether a file has grown past a size limit before the next job runs. Written in bash, no install step, no network calls.
 
 ## What is inside
 
@@ -15,6 +15,7 @@ Small shell helpers I kept retyping in cron jobs: make a directory only when it 
 - `jump_dir` returns non-zero instead of leaving you in the wrong place.
 - `file_size_bytes` works on regular files only; directories return 1.
 - `size_over` compares against a limit and returns 0 when the file is too big.
+- The wrapper exits 3 when the log is over its limit and 0 when it is fine.
 
 ## Usage
 
@@ -27,11 +28,19 @@ if size_over app.log 1048576; then
 fi
 ```
 
+A full job step looks like this:
+
+```sh
+./bin/cron-prepare /var/tmp/reports app.log 1048576
+```
+
 ## Tests
 
 ```sh
 bash tests/run.sh
 ```
+
+The test script uses plain bash and a temporary directory, so it is safe to run on a laptop or in CI.
 
 ## Caveats
 
